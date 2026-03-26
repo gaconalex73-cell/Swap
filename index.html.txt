@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SW APP</title>
+
+<style>
+body { margin:0; font-family:sans-serif; background:#0d0d0d; color:white; }
+
+header {
+padding:20px;
+background:#111;
+border-bottom:1px solid #222;
+}
+
+.profile {
+display:flex;
+align-items:center;
+}
+
+.avatar {
+width:60px;
+height:60px;
+border-radius:50%;
+background:#333;
+margin-right:15px;
+}
+
+.stats {
+display:flex;
+gap:15px;
+margin-top:10px;
+font-size:14px;
+}
+
+nav {
+display:flex;
+justify-content:space-around;
+background:#111;
+padding:10px;
+position:fixed;
+bottom:0;
+width:100%;
+border-top:1px solid #222;
+}
+
+button {
+background:none;
+border:none;
+color:white;
+font-size:14px;
+}
+
+section { display:none; padding:15px; padding-bottom:80px;}
+.active { display:block;}
+
+input {
+width:100%;
+padding:10px;
+margin:5px 0;
+background:#1a1a1a;
+border:none;
+color:white;
+}
+
+.card {
+background:#1a1a1a;
+padding:10px;
+margin:10px 0;
+border-radius:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<div class="profile">
+<div class="avatar"></div>
+<div>
+<h2>SW Athlete</h2>
+<div class="stats">
+<span id="totalSkills">0 skills</span>
+<span id="totalSessions">0 sessions</span>
+</div>
+</div>
+</div>
+</header>
+
+<section id="skills" class="active">
+<h3>Skills</h3>
+<input id="skillInput" placeholder="Ex: Planche hold 10s">
+<button onclick="addSkill()">Ajouter</button>
+<div id="skillsList"></div>
+</section>
+
+<section id="plan">
+<h3>Planning</h3>
+<input id="dateInput" type="date">
+<input id="planInput" placeholder="Push / Pull / Legs">
+<button onclick="addPlan()">Ajouter</button>
+<div id="planList"></div>
+</section>
+
+<section id="log">
+<h3>Performances</h3>
+<input id="logSkill" placeholder="Skill">
+<input id="logValue" placeholder="Temps / reps">
+<button onclick="addLog()">Ajouter</button>
+<div id="logList"></div>
+</section>
+
+<section id="map">
+<h3>Spots</h3>
+<input id="spotInput" placeholder="Lien Google Maps">
+<button onclick="addSpot()">Ajouter</button>
+<div id="spotList"></div>
+</section>
+
+<nav>
+<button onclick="show('skills')">Skills</button>
+<button onclick="show('plan')">Plan</button>
+<button onclick="show('log')">Log</button>
+<button onclick="show('map')">Map</button>
+</nav>
+
+<script>
+let skills = JSON.parse(localStorage.getItem("skills")) || [];
+let plans = JSON.parse(localStorage.getItem("plans")) || [];
+let logs = JSON.parse(localStorage.getItem("logs")) || [];
+let spots = JSON.parse(localStorage.getItem("spots")) || [];
+
+function save(){
+localStorage.setItem("skills", JSON.stringify(skills));
+localStorage.setItem("plans", JSON.stringify(plans));
+localStorage.setItem("logs", JSON.stringify(logs));
+localStorage.setItem("spots", JSON.stringify(spots));
+updateStats();
+}
+
+function updateStats(){
+document.getElementById("totalSkills").innerText = skills.length + " skills";
+document.getElementById("totalSessions").innerText = plans.length + " sessions";
+}
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function render(){
+skillsList.innerHTML = skills.map(s=>`<div class="card">${s}</div>`).join("");
+planList.innerHTML = plans.map(p=>`<div class="card">${p}</div>`).join("");
+logList.innerHTML = logs.map(l=>`<div class="card">${l}</div>`).join("");
+spotList.innerHTML = spots.map(s=>`<div class="card"><a href="${s}" target="_blank">Spot</a></div>`).join("");
+}
+
+function addSkill(){
+skills.push(skillInput.value);
+skillInput.value="";
+save(); render();
+}
+
+function addPlan(){
+plans.push(dateInput.value + " - " + planInput.value);
+planInput.value="";
+save(); render();
+}
+
+function addLog(){
+logs.push(logSkill.value + " : " + logValue.value);
+logValue.value="";
+save(); render();
+}
+
+function addSpot(){
+spots.push(spotInput.value);
+spotInput.value="";
+save(); render();
+}
+
+render();
+updateStats();
+</script>
+
+</body>
+</html>
